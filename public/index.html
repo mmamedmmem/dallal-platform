@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>منصة الدلّال - بيع وشترِ أي شيء</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: sans-serif; }
+    body { background: #121212; color: #eaeaea; min-height: 100vh; display: flex; flex-direction: column; }
+    header { background: #1c1c1c; border-bottom: 1px solid #2e2e2e; padding: 14px; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; position: sticky; top: 0; z-index: 10; }
+    h1 { color: #00c896; font-size: 1.25rem; }
+    .nav-btns { display: flex; gap: 8px; align-items: center; }
+    button { cursor: pointer; border: none; border-radius: 8px; font-weight: bold; }
+    .btn-add { background: #00c896; color: #111; padding: 8px 13px; font-size: 0.85rem; }
+    .btn-admin { background: #262626; color: #ffd54f; border: 1px solid #444; padding: 8px 11px; font-size: 0.82rem; }
+    .btn-admin.active { background: #ffd54f; color: #111; }
+    .filters { padding: 14px; background: #171717; display: grid; gap: 10px; border-bottom: 1px solid #262626; }
+    input, select, textarea { width: 100%; background: #242424; color: #fff; border: 1px solid #383838; padding: 10px; border-radius: 8px; outline: none; }
+    .btn-search { background: #2d2d2d; color: #fff; padding: 10px; border: 1px solid #444; }
+    .grid { padding: 15px; display: grid; gap: 15px; flex: 1; }
+    .card { background: #1c1c1c; border: 1px solid #2c2c2c; border-radius: 12px; padding: 14px; display: flex; flex-direction: column; gap: 8px; }
+    .card-img { width: 100%; height: 185px; object-fit: cover; border-radius: 8px; background: #262626; }
+    .top-row { display: flex; justify-content: space-between; font-size: 0.8rem; color: #a5a5a5; }
+    .title { font-size: 1.1rem; color: #fff; font-weight: bold; }
+    .price { color: #00c896; font-weight: bold; font-size: 1.05rem; }
+    .desc { color: #bdbdbd; font-size: 0.9rem; }
+    .sold { background: #d32f2f; color: #fff; padding: 3px 8px; border-radius: 6px; font-size: 0.75rem; display: inline-block; width: fit-content; }
+    .actions { display: flex; gap: 8px; margin-top: 6px; flex-wrap: wrap; }
+    .wa { flex: 1; min-width: 120px; background: #25d366; color: #111; text-decoration: none; text-align: center; padding: 9px; border-radius: 8px; font-weight: bold; font-size: 0.88rem; }
+    .btn-sold { background: #333; color: #ddd; padding: 9px 11px; font-size: 0.8rem; }
+    .btn-edit { background: #1976d2; color: #fff; padding: 9px 11px; font-size: 0.8rem; }
+    .btn-del { background: #c62828; color: #fff; padding: 9px 11px; font-size: 0.8rem; }
+    .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.82); padding: 15px; overflow-y: auto; z-index: 20; }
+    .modal-box { background: #1c1c1c; border: 1px solid #333; border-radius: 12px; padding: 18px; max-width: 480px; margin: 20px auto; display: flex; flex-direction: column; gap: 10px; }
+    .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+    .close { background: none; color: #aaa; font-size: 1.4rem; }
+    .submit-btn { background: #00c896; color: #111; padding: 11px; margin-top: 5px; }
+    footer { background: #181818; border-top: 1px solid #2a2a2a; text-align: center; padding: 16px; color: #00c896; font-weight: bold; font-size: 0.95rem; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>منصة الدلّال</h1>
+    <div class="nav-btns">
+      <button id="adminBtn" class="btn-admin" onclick="toggleAdmin()">وضع المتحكم</button>
+      <button class="btn-add" onclick="openAddModal()">+ أضف إعلان</button>
+    </div>
+  </header>
+
+  <section class="filters">
+    <input type="text" id="search" placeholder="ابحث عن أي سلعة...">
+    <select id="category">
+      <option value="الكل">جميع الأقسام</option>
+      <option value="سيارات ومركبات">سيارات ومركبات</option>
+      <option value="عقارات">عقارات</option>
+      <option value="جوالات وإلكترونيات">جوالات وإلكترونيات</option>
+      <option value="أثاث ومنزل">أثاث ومنزل</option>
+      <option value="أدوات ومعدات">أدوات ومعدات</option>
+      <option value="متنوعة">متنوعة</option>
+    </select>
+    <select id="city">
+      <option value="الكل">جميع المدن والمناطق</option>
+      <option value="تعز المدينة">تعز المدينة</option>
+      <option value="هيجة العبد">هيجة العبد</option>
+      <option value="الأجعود">الأجعود</option>
+      <option value="صنعاء">صنعاء</option>
+      <option value="عدن">عدن</option>
+      <option value="إب">إب</option>
+      <option value="أخرى">أخرى</option>
+    </select>
+    <button class="btn-search" onclick="loadListings()">تطبيق البحث</button>
+  </section>
+
+  <main id="grid" class="grid"></main>
+
+  <footer>برمجة المهندس محمد الياسري</footer>
+
+  <div id="modal" class="modal">
+    <form id="form" class="modal-box">
+      <div class="modal-head">
+        <h3 id="modalTitle">إضافة إعلان جديد</h3>
+        <button type="button" class="close" onclick="closeModal()">&times;</button>
+      </div>
+      <input type="hidden" id="editId">
+      <input type="text" id="title" placeholder="عنوان الإعلان" required>
+      <select id="f-category">
+        <option value="سيارات ومركبات">سيارات ومركبات</option>
+        <option value="عقارات">عقارات</option>
+        <option value="جوالات وإلكترونيات">جوالات وإلكترونيات</option>
+        <option value="أثاث ومنزل">أثاث ومنزل</option>
+        <option value="أدوات ومعدات">أدوات ومعدات</option>
+        <option value="متنوعة">متنوعة</option>
+      </select>
+      <select id="f-city">
+        <option value="تعز المدينة">تعز المدينة</option>
+        <option value="هيجة العبد">هيجة العبد</option>
+        <option value="الأجعود">الأجعود</option>
+        <option value="صنعاء">صنعاء</option>
+        <option value="عدن">عدن</option>
+        <option value="إب">إب</option>
+        <option value="أخرى">أخرى</option>
+      </select>
+      <input type="number" id="price" placeholder="السعر" required>
+      <select id="currency">
+        <option value="ريال يمني">ريال يمني</option>
+        <option value="ريال سعودي">ريال سعودي</option>
+        <option value="دولار">دولار</option>
+      </select>
+      <select id="condition">
+        <option value="مستعمل">مستعمل</option>
+        <option value="جديد">جديد</option>
+      </select>
+      <input type="tel" id="phone" placeholder="رقم الواتساب (مثال: 967770000000)" required>
+      <textarea id="description" rows="3" placeholder="تفاصيل السلعة..."></textarea>
+      <div id="imgField">
+        <label style="font-size:0.85rem;color:#ccc;display:block;margin-bottom:4px;">صورة السلعة (اختياري):</label>
+        <input type="file" id="imageInput" accept="image/*">
+      </div>
+      <button type="submit" id="submitBtn" class="submit-btn">نشر الإعلان</button>
+    </form>
+  </div>
+
+  <script>
+    const modal = document.getElementById('modal');
+    const form = document.getElementById('form');
+    const grid = document.getElementById('grid');
+    const adminBtn = document.getElementById('adminBtn');
+    let adminPass = localStorage.getItem('dallalAdminPass') || '';
+    let currentItems = [];
+
+    function updateAdminUI() {
+      if (adminPass) {
+        adminBtn.classList.add('active');
+        adminBtn.textContent = 'المتحكم مفعل (خروج)';
+      } else {
+        adminBtn.classList.remove('active');
+        adminBtn.textContent = 'وضع المتحكم';
+      }
+    }
+
+    async function toggleAdmin() {
+      if (adminPass) {
+        adminPass = '';
+        localStorage.removeItem('dallalAdminPass');
+        updateAdminUI();
+        loadListings();
+        return;
+      }
+      const pass = prompt('أدخل كلمة مرور المتحكم الرسمي:');
+      if (!pass) return;
+      const res = await fetch('/api/admin/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ password: pass })
+      });
+      if (res.ok) {
+        adminPass = pass;
+        localStorage.setItem('dallalAdminPass', pass);
+        updateAdminUI();
+        loadListings();
+      } else {
+        alert('كلمة المرور غير صحيحة');
+      }
+    }
+
+    function openAddModal() {
+      document.getElementById('editId').value = '';
+      document.getElementById('modalTitle').textContent = 'إضافة إعلان جديد';
+      document.getElementById('submitBtn').textContent = 'نشر الإعلان';
+      document.getElementById('imgField').style.display = 'block';
+      form.reset();
+      modal.style.display = 'block';
+    }
+
+    function openEditModal(id) {
+      const item = currentItems.find(i => i.id === id);
+      if (!item) return;
+      document.getElementById('editId').value = item.id;
+      document.getElementById('modalTitle').textContent = 'تعديل الإعلان';
+      document.getElementById('submitBtn').textContent = 'حفظ التعديلات';
+      document.getElementById('title').value = item.title;
+      document.getElementById('f-category').value = item.category;
+      document.getElementById('f-city').value = item.city;
+      document.getElementById('price').value = item.price;
+      document.getElementById('currency').value = item.currency;
+      document.getElementById('condition').value = item.condition;
+      document.getElementById('phone').value = item.phone;
+      document.getElementById('description').value = item.description || '';
+      document.getElementById('imgField').style.display = 'none';
+      modal.style.display = 'block';
+    }
+
+    function closeModal() { modal.style.display = 'none'; }
+
+    function readImageAsBase64(file) {
+      return new Promise((resolve) => {
+        if (!file) return resolve('');
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = () => resolve('');
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function loadListings() {
+      const search = encodeURIComponent(document.getElementById('search').value);
+      const category = encodeURIComponent(document.getElementById('category').value);
+      const city = encodeURIComponent(document.getElementById('city').value);
+      const res = await fetch(`/api/listings?search=${search}&category=${category}&city=${city}`);
+      const items = await res.json();
+      currentItems = items;
+
+      if (!items.length) {
+        grid.innerHTML = '<p style="color:#999;">لا توجد إعلانات معروضة حالياً.</p>';
+        return;
+      }
+
+      grid.innerHTML = items.map(item => {
+        const cleanPhone = (item.phone || '').replace(/\D/g, '');
+        const msg = encodeURIComponent(`مرحباً، بخصوص إعلانك: ${item.title}`);
+        const adminActions = adminPass ? `
+          <button class="btn-edit" onclick="openEditModal(${item.id})">تعديل</button>
+          <button class="btn-del" onclick="deleteListing(${item.id})">حذف</button>
+        ` : '';
+
+        return `
+          <div class="card">
+            ${item.image_url ? `<img src="${item.image_url}" alt="${item.title}" class="card-img">` : ''}
+            <div class="top-row">
+              <span>${item.category} • ${item.condition}</span>
+              <span>${item.city}</span>
+            </div>
+            ${item.status === 'sold' ? '<span class="sold">تم البيع</span>' : ''}
+            <div class="title">${item.title}</div>
+            <div class="price">${Number(item.price).toLocaleString()} ${item.currency}</div>
+            <div class="desc">${item.description || ''}</div>
+            <div class="actions">
+              <a class="wa" href="https://wa.me/${cleanPhone}?text=${msg}" target="_blank">تواصل واتساب</a>
+              ${item.status !== 'sold' ? `<button class="btn-sold" onclick="markSold(${item.id})">تم البيع</button>` : ''}
+              ${adminActions}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    form.onsubmit = async (e) => {
+      e.preventDefault();
+      const editId = document.getElementById('editId').value;
+      const payload = {
+        title: document.getElementById('title').value,
+        category: document.getElementById('f-category').value,
+        city: document.getElementById('f-city').value,
+        price: document.getElementById('price').value,
+        currency: document.getElementById('currency').value,
+        condition: document.getElementById('condition').value,
+        phone: document.getElementById('phone').value,
+        description: document.getElementById('description').value
+      };
+
+      if (editId) {
+        const res = await fetch(`/api/listings/${editId}`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json', 'x-admin-pass': adminPass },
+          body: JSON.stringify(payload)
+        });
+        if (!res.ok) {
+          alert('تأكد من تفعيل وضع المتحكم أولاً');
+          return;
+        }
+      } else {
+        const file = document.getElementById('imageInput').files[0];
+        payload.imageBase64 = await readImageAsBase64(file);
+        await fetch('/api/listings', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+      }
+
+      form.reset();
+      closeModal();
+      loadListings();
+    };
+
+    async function markSold(id) {
+      await fetch(`/api/listings/${id}/sold`, { method: 'PATCH' });
+      loadListings();
+    }
+
+    async function deleteListing(id) {
+      if (!confirm('هل أنت متأكد من حذف هذا الإعلان نهائياً؟')) return;
+      const res = await fetch(`/api/listings/${id}`, {
+        method: 'DELETE',
+        headers: { 'x-admin-pass': adminPass }
+      });
+      if (!res.ok) {
+        alert('تأكد من تفعيل وضع المتحكم أولاً');
+        return;
+      }
+      loadListings();
+    }
+
+    updateAdminUI();
+    loadListings();
+  </script>
+</body>
+</html>
+
